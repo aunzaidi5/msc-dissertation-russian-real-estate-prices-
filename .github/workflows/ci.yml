@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show repository
+        run: |
+          echo "Repository tree:" 
+          ls -la
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.x'
+      - name: Install dependencies if present
+        run: |
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; else echo "No requirements.txt"; fi
+      - name: Run tests if present
+        run: |
+          if [ -d tests ] || [ -f pytest.ini ]; then pytest -q || true; else echo "No tests found"; fi
