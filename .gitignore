@@ -29,3 +29,7 @@ data/raw/
 .idea/
 
 # Large files (commit to Git LFS if needed)
+
+# Large dataset files (download from Kaggle)
+*.csv
+!data/real_estate_data.csv  # Keep sample dataset

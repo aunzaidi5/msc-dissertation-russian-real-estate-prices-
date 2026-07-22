@@ -243,3 +243,18 @@ If you use this project in your research, please cite:
 ---
 
 **Happy exploring! 📊🔍**
+
+## 📥 Dataset
+
+This project uses the **Russia Real Estate Dataset** from Kaggle:
+
+- **Source:** [mrdaniilak/russia-real-estate-20182021](https://www.kaggle.com/datasets/mrdaniilak/russia-real-estate-20182021)
+- **Records:** ~11,000+ residential properties
+- **Period:** 2018–2021
+- **Attribution:** Daniil Aksyonov
+
+To use this project with the real dataset:
+1. Download from the Kaggle link above
+2. Place CSV files in the `data/` folder
+3. See `data/README.md` for detailed instructions
+
