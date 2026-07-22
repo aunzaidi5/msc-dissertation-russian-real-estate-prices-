@@ -28,3 +28,5 @@ data/raw/
 .vscode/
 .idea/
 
+# Large files (commit to Git LFS if needed)
+*.ipynb
