@@ -11,12 +11,12 @@
 
 ## Overview
 
-This repository contains a complete, reproducible machine learning project that analyzes and predicts Russian residential real estate prices. The project combines data exploration, feature engineering, and ensemble learning to build interpretable price prediction models.
+This repository contains a complete, reproducible machine learning project that analyzes and predicts Russian residential real estate prices. The project uses a **modular Python pipeline** for easy understanding, reuse, and extension.
 
 **Key Objectives:**
 - Identify the strongest predictors of property prices (location, size, building type, floor, etc.)
 - Build and compare ML models (Random Forest, etc.) for accurate price forecasting
-- Provide reproducible analysis pipelines and visualisations used in the dissertation
+- Provide reproducible, well-documented code and analyses
 
 ---
 
@@ -36,14 +36,27 @@ This repository contains a complete, reproducible machine learning project that 
 
 ```
 .
-├── README.md                          # This file
-├── LICENSE                            # MIT License
-├── notebooks/
-│   └── Dissertation.ipynb            # Full analysis: EDA, modelling, evaluation
+├── README.md                              # This file
+├── LICENSE                                # MIT License
+├── requirements.txt                       # Python dependencies
+│
 ├── data/
-│   └── [real_estate_data.csv]        # Russian real estate dataset
-└── src/
-    └── [utility scripts and helpers]
+│   ├── real_estate_data.csv              # Raw/sample dataset
+│   ├── real_estate_cleaned.csv           # [Generated] Cleaned data
+│   └── model_metrics.json                # [Generated] Model performance metrics
+│
+├── src/
+│   ├── main.py                           # Pipeline orchestrator
+│   └── data_utils.py                     # Reusable data cleaning functions
+│
+├── notebooks/
+│   ├── Dissertation.ipynb                # Original full analysis notebook
+│   ├── 01_data_cleaning.py              # Data validation & preprocessing script
+│   ├── 02_eda_summary.md                # EDA documentation
+│   └── 03_model_training.py             # Model training & evaluation script
+│
+└── .github/
+    └── workflows/ci.yml                  # GitHub Actions CI
 ```
 
 ---
@@ -52,8 +65,7 @@ This repository contains a complete, reproducible machine learning project that 
 
 ### Prerequisites
 - Python 3.8+
-- Jupyter Lab or Notebook
-- Dependencies: pandas, scikit-learn, numpy, matplotlib, seaborn
+- pip (Python package manager)
 
 ### Installation & Setup
 
@@ -68,40 +80,95 @@ source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 
 # 3. Install dependencies
 pip install -r requirements.txt
-
-# 4. Launch Jupyter and open the notebook
-jupyter lab notebooks/Dissertation.ipynb
 ```
 
-### Workflow
+### Running the Pipeline
 
-The notebook walks through a complete ML pipeline:
+#### Option A: Run the complete pipeline
+```bash
+python src/main.py
+```
 
-1. **Data Loading & Cleaning** — Load CSV, handle missing values, filter outliers (e.g., invalid prices)
-2. **Exploratory Data Analysis (EDA)** — Summary stats, visualisations, missing value analysis
-3. **Feature Engineering** — Encoding categorical variables (building type, object type), scaling
-4. **Train/Test Split** — Stratified split for robust evaluation
-5. **Model Training** — Random Forest with grid search for hyperparameter tuning
-6. **Model Evaluation** — R², MAE, RMSE, feature importance plots
-7. **Interpretation** — Feature importance and price prediction examples
+This will:
+1. Clean and preprocess the raw dataset
+2. Train a Random Forest model
+3. Evaluate and save metrics
+
+#### Option B: Run individual steps
+
+**Step 1: Data Cleaning**
+```bash
+cd notebooks
+python 01_data_cleaning.py
+```
+- Loads `data/real_estate_data.csv`
+- Validates prices, encodes categories, removes outliers
+- Outputs: `data/real_estate_cleaned.csv`
+
+**Step 2: Model Training**
+```bash
+python 03_model_training.py
+```
+- Trains Random Forest on cleaned data
+- Computes R², MAE, RMSE
+- Outputs: `data/model_metrics.json`
+
+**Step 3: Full EDA (Jupyter)**
+```bash
+jupyter lab Dissertation.ipynb
+```
+- Interactive exploration and visualisations
 
 ---
 
-## 📈 Results & Visualisations
+## 🔧 Code Structure & Connections
 
-All figures and detailed results are in the notebook. Key outputs include:
-- **Feature Importance** — Which factors drive price the most
-- **Residual Plots** — Model performance diagnostics
-- **Price Distribution** — Before and after cleaning
-- **Prediction Examples** — Real and predicted prices side-by-side
+### `src/data_utils.py`
+Reusable utility functions used by multiple scripts:
+- `load_data()` — Load CSV
+- `validate_prices()` — Remove invalid prices
+- `encode_categorical()` — Encode building/object types
+- `convert_datetime()` — Parse date/time columns
+- `normalize_price()` — Scale prices
+- `remove_outliers()` — IQR-based outlier detection
+- `get_summary_stats()` — Print dataset statistics
+
+**Used by:** `notebooks/01_data_cleaning.py` and `notebooks/03_model_training.py`
+
+### `notebooks/01_data_cleaning.py`
+Complete data cleaning pipeline:
+1. Loads raw data
+2. Validates prices (removes price ≤ 0)
+3. Encodes categorical variables
+4. Converts date/time to datetime type
+5. Normalizes prices
+6. Removes outliers using IQR method
+7. Saves cleaned CSV
+
+**Output:** `data/real_estate_cleaned.csv`
+
+### `notebooks/03_model_training.py`
+Model training and evaluation:
+1. Loads cleaned dataset
+2. Selects features and target
+3. Splits into train/test (80/20)
+4. Trains Random Forest Regressor
+5. Computes R², MAE, RMSE
+6. Ranks features by importance
+7. Saves metrics to JSON
+
+**Output:** `data/model_metrics.json`
+
+### `src/main.py`
+Orchestrator that runs the complete pipeline end-to-end.
 
 ---
 
-## 🔧 Technologies & Libraries
+## 📈 Technologies & Libraries
 
 | Tool | Purpose |
 |------|---------|
-| **Python 3** | Core language |
+| **Python 3.8+** | Core language |
 | **pandas** | Data manipulation and analysis |
 | **scikit-learn** | ML models and evaluation metrics |
 | **numpy** | Numerical computing |
@@ -113,16 +180,28 @@ All figures and detailed results are in the notebook. Key outputs include:
 ## 📖 How to Use This Repo
 
 ### For Learning
-- Read the notebook end-to-end for a full walkthrough of ML workflow.
-- Modify model parameters and re-run cells to experiment.
+- Start with `README.md` for overview
+- Run `notebooks/01_data_cleaning.py` to understand data preprocessing
+- Read `notebooks/02_eda_summary.md` for EDA insights
+- Run `notebooks/03_model_training.py` to see model training
+- Explore `Dissertation.ipynb` for detailed analysis
 
 ### For Reproducibility
-- Use the notebook as a template for similar real estate datasets.
-- Adapt feature engineering steps for other markets.
+- Replace `data/real_estate_data.csv` with your own dataset
+- Adjust feature encoding in `src/data_utils.py` if needed
+- Run `python src/main.py` to train models
+- All outputs go to `data/`
+
+### For Extending
+- Add new preprocessing steps to `src/data_utils.py`
+- Create `04_advanced_analysis.py` for additional analysis
+- Modify hyperparameters in `notebooks/03_model_training.py`
 
 ### For Recruiters & Collaborators
-- See `notebooks/` for the complete analysis and reproducible code.
-- The notebook is fully self-contained; no external setup required beyond Python.
+- See `notebooks/01_data_cleaning.py` for clean, readable code
+- View `notebooks/03_model_training.py` for ML implementation
+- Results are saved to `data/model_metrics.json`
+- Original full analysis in `Dissertation.ipynb`
 
 ---
 
